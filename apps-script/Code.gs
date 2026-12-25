@@ -166,6 +166,101 @@ var ACTIONS = {
       new Date(), p.date, p.slotId, p.studentId, p.teacherId, p.channel || '', p.text || ''
     ]);
     return { saved: 1 };
+  },
+
+  /** 管理頁專用：連停用的也一起回傳，才有辦法在平板上恢復 */
+  adminState: function () {
+    return {
+      branches: rows(SHEETS.branches).map(function (r) {
+        return { id: str(r[0]), name: str(r[1]), active: isActive(r[2]) };
+      }),
+      teachers: rows(SHEETS.teachers).map(function (r) {
+        return { id: str(r[0]), name: str(r[1]), branchId: str(r[2]), active: isActive(r[3]) };
+      }),
+      students: rows(SHEETS.students).map(function (r) {
+        return {
+          id: str(r[0]), name: str(r[1]), grade: str(r[2]), school: str(r[3]),
+          teacherId: str(r[4]), branchId: str(r[5]), guardian: str(r[6]),
+          subjectIds: splitList(r[7]), active: isActive(r[8])
+        };
+      }),
+      slots: rows(SHEETS.slots).map(function (r) {
+        return {
+          id: str(r[0]), name: str(r[1]), teacherId: str(r[2]),
+          branchId: str(r[3]), weekday: weekdayOf(r[4]), active: isActive(r[5])
+        };
+      }),
+      roster: rows(SHEETS.roster).map(function (r) {
+        return { slotId: str(r[0]), studentId: str(r[1]) };
+      })
+    };
+  },
+
+  /**
+   * 管理頁的寫入。前端（importer.js）已經比對過現有名冊、配好 ID，
+   * 這裡只負責落地，所以「單筆新增」跟「貼 CSV 匯入」走的是同一條路。
+   * ID 已存在的列會跳過，重按一次不會長出兩筆。
+   */
+  importPlan: function (p) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(60000);
+    try {
+      var made = {
+        teachers: appendNew(SHEETS.teachers, (p.teachers || []).map(function (t) {
+          return [t.id, t.name, t.branchId || '', ''];
+        })),
+        slots: appendNew(SHEETS.slots, (p.slots || []).map(function (s) {
+          return [s.id, s.name, s.teacherId || '', s.branchId || '',
+                  (s.weekday === undefined || s.weekday < 0) ? '' : s.weekday, ''];
+        })),
+        students: appendNew(SHEETS.students, (p.students || []).map(function (s) {
+          return [s.id, s.name, s.grade || '', s.school || '', s.teacherId || '',
+                  s.branchId || '', s.guardian || '', (s.subjectIds || []).join(','), ''];
+        })),
+        roster: 0
+      };
+
+      var seen = {};
+      rows(SHEETS.roster).forEach(function (r) { seen[str(r[0]) + '|' + str(r[1])] = true; });
+      var links = [];
+      (p.roster || []).forEach(function (r) {
+        var key = r.slotId + '|' + r.studentId;
+        if (!r.slotId || !r.studentId || seen[key]) return;
+        seen[key] = true;
+        links.push([r.slotId, r.studentId]);
+      });
+      appendBlock(SHEETS.roster, links);
+      made.roster = links.length;
+
+      return made;
+    } finally {
+      lock.releaseLock();
+    }
+  },
+
+  /** 停用／恢復。不刪列，否則舊的知識點紀錄就對不上人了 */
+  setActive: function (p) {
+    var def = SHEETS[p.kind];
+    var col = ACTIVE_COL[p.kind];
+    if (!def || col === undefined) throw new Error('這張表沒有啟用欄：' + p.kind);
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var sheet = sheetOf(def);
+      var last = sheet.getLastRow();
+      if (last < 2) return { changed: 0 };
+      var ids = sheet.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) {
+        if (String(ids[i][0]).trim() === p.id) {
+          sheet.getRange(i + 2, col + 1).setValue(p.active ? '' : 'N');
+          return { changed: 1 };
+        }
+      }
+      return { changed: 0 };
+    } finally {
+      lock.releaseLock();
+    }
   }
 };
 
@@ -192,17 +287,36 @@ function rows(def) {
 }
 
 /** 「啟用」欄留白視為啟用，填 N／否／FALSE 才停用 */
-function active(col) {
-  return function (r) {
-    var v = String(r[col] === undefined ? '' : r[col]).trim().toUpperCase();
-    return v !== 'N' && v !== 'NO' && v !== 'FALSE' && v !== '否' && v !== '停用';
-  };
+function isActive(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim().toUpperCase();
+  return s !== 'N' && s !== 'NO' && s !== 'FALSE' && s !== '否' && s !== '停用';
 }
+
+function active(col) {
+  return function (r) { return isActive(r[col]); };
+}
+
+/** 各表「啟用」欄的位置（0 起算），沒有這一欄的表就不能停用 */
+var ACTIVE_COL = { branches: 2, teachers: 3, students: 8, slots: 5 };
 
 function appendBlock(def, block) {
   if (!block.length) return;
   var sheet = sheetOf(def);
   sheet.getRange(sheet.getLastRow() + 1, 1, block.length, def.head.length).setValues(block);
+}
+
+/** 第一欄的 ID 已經在表裡就跳過，回傳實際新增的列數 */
+function appendNew(def, block) {
+  var seen = {};
+  rows(def).forEach(function (r) { seen[str(r[0])] = true; });
+  var fresh = block.filter(function (row) {
+    var id = String(row[0]).trim();
+    if (!id || seen[id]) return false;
+    seen[id] = true;
+    return true;
+  });
+  appendBlock(def, fresh);
+  return fresh.length;
 }
 
 /** 逗號／頓號／空白分隔都接受，例如「jh-math, jh-english」 */

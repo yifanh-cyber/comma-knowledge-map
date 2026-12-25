@@ -343,6 +343,46 @@ button.chip.chip--on { color: var(--white); }
 
 .rcells { display: flex; gap: 12px; flex-wrap: wrap; }
 
+/* 名冊管理的條列 */
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lrow:first-child { border-top: none; }
+.lrow.is-on { box-shadow: inset 3px 0 0 var(--red); padding-left: 13px; }
+.lrow.is-off .lrow__name, .lrow.is-off .lrow__meta { opacity: .42; }
+
+.lrow__pick {
+  appearance: none;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.lrow__name { font-size: 16px; font-weight: 800; }
+.lrow__meta { margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.plan { font-size: 14px; line-height: 1.8; color: var(--ink-soft); }
+.plan b { font-weight: 800; }
+.plan__bad { color: var(--red); font-weight: 700; }
+.plan__rows {
+  margin-top: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
 .rcell { min-width: 210px; flex: 1; }
 .rcell__label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
 

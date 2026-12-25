@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>名冊管理 — 夫子一對一</title>
+<link rel="icon" href="assets/img/fuzi-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/fuzi-icon-180.png">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn btn--sm" id="btn-back">← 回首頁</button>
+  <div>
+    <div class="topbar__title">名冊管理</div>
+    <div class="topbar__sub" id="subtitle">老師、時段、學生</div>
+  </div>
+  <div class="topbar__spacer"></div>
+  <span id="mode-tag" class="tag"></span>
+</header>
+
+<main class="wrap stack">
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">1</span>
+      <div>
+        <div class="card__title">老師</div>
+        <div class="card__note">點一位老師，下面就會顯示他的時段與學生</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--primary" id="btn-add-teacher">＋ 新增老師</button>
+    </div>
+    <div class="pickgrid" id="teacher-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">2</span>
+      <div>
+        <div class="card__title">上課時段</div>
+        <div class="card__note">時段名稱老師看得懂就好，例如「週二 19:00–21:00」</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn" id="btn-add-slot">＋ 新增時段</button>
+    </div>
+    <div class="roster" id="slot-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">3</span>
+      <div>
+        <div class="card__title">學生</div>
+        <div class="card__note">一位學生跟著一位老師，可以同時上兩科以上</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn" id="btn-add-student">＋ 新增學生</button>
+    </div>
+    <div class="roster" id="student-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">4</span>
+      <div>
+        <div class="card__title">批次匯入</div>
+        <div class="card__note">從現有的名冊試算表整片複製，貼進來就好；先預覽確認再寫入</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--ghost btn--sm" id="btn-sample">填入範例</button>
+    </div>
+
+    <details style="margin-bottom:14px;">
+      <summary class="card__note" style="cursor:pointer;font-weight:800;">欄位怎麼填？</summary>
+      <div class="lede" style="margin-top:10px;">
+        <p><b>一列就是一位學生在一個時段。</b>同一個時段有四個孩子就寫四列，老師與時段重複沒關係，系統會自動合併。</p>
+        <p style="margin-top:8px;">欄位順序：<code id="col-order"></code>（第一列是不是標題都讀得懂）</p>
+        <ul style="margin:8px 0 0 20px;">
+          <li><b>老師</b>必填，其餘可留白。名字相同就是同一位老師。</li>
+          <li><b>分校</b>要填已經存在的分校名稱或 ID，填錯會擋下來。</li>
+          <li><b>星期</b>填 <code>2</code>、<code>週二</code>、<code>二</code>、<code>Tue</code> 都可以；時段名稱裡已經有「週二」就不用填。</li>
+          <li><b>科目</b>填科目名稱（國中數學）或 ID（jh-math），兩科以上用頓號或逗號隔開。</li>
+          <li>只填老師＋時段、學生留白，就只建時段不建人。</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="field">
+      <label for="f-csv">把表格貼在這裡</label>
+      <textarea id="f-csv" rows="8" placeholder="老師,分校,時段,星期,學生,年級,學校,家長稱呼,科目"></textarea>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn" id="btn-preview">預覽</button>
+      <button class="btn btn--primary" id="btn-import" disabled>確認匯入</button>
+      <div class="dock__spacer"></div>
+      <button class="btn btn--ghost btn--sm" id="btn-clear-csv">清空</button>
+    </div>
+    <div id="preview" style="margin-top:16px;"></div>
+  </div>
+
+</main>
+
+<dialog id="dlg-teacher">
+  <h2 style="font-size:19px;margin-bottom:6px;">新增老師</h2>
+  <p class="lede" style="margin:0 0 18px;">新增後就會出現在首頁的老師清單裡。</p>
+  <div class="stack">
+    <div class="field">
+      <label for="t-name">姓名</label>
+      <input id="t-name" type="text" placeholder="例如：陳老師">
+    </div>
+    <div class="field">
+      <label for="t-branch">分校</label>
+      <select id="t-branch"></select>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" data-ok="teacher">新增</button>
+      <button class="btn btn--ghost" data-close>取消</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-slot">
+  <h2 style="font-size:19px;margin-bottom:6px;">新增時段</h2>
+  <p class="lede" style="margin:0 0 18px;" id="slot-for">—</p>
+  <div class="stack">
+    <div class="field">
+      <label for="s-name">時段名稱</label>
+      <input id="s-name" type="text" placeholder="例如：週二 19:00–21:00">
+    </div>
+    <div class="field">
+      <label for="s-weekday">星期（只影響首頁排序）</label>
+      <select id="s-weekday">
+        <option value="-1">不指定</option>
+        <option value="1">週一</option>
+        <option value="2">週二</option>
+        <option value="3">週三</option>
+        <option value="4">週四</option>
+        <option value="5">週五</option>
+        <option value="6">週六</option>
+        <option value="0">週日</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" data-ok="slot">新增</button>
+      <button class="btn btn--ghost" data-close>取消</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-student">
+  <h2 style="font-size:19px;margin-bottom:6px;">新增學生</h2>
+  <p class="lede" style="margin:0 0 18px;" id="student-for">—</p>
+  <div class="stack">
+    <div class="row" style="gap:12px;align-items:flex-end;">
+      <div class="field" style="flex:2;min-width:160px;">
+        <label for="st-name">姓名</label>
+        <input id="st-name" type="text" placeholder="例如：王小明">
+      </div>
+      <div class="field" style="flex:1;min-width:110px;">
+        <label for="st-grade">年級</label>
+        <select id="st-grade"></select>
+      </div>
+    </div>
+    <div class="row" style="gap:12px;align-items:flex-end;">
+      <div class="field" style="flex:1;min-width:160px;">
+        <label for="st-school">就讀學校</label>
+        <input id="st-school" type="text" placeholder="例如：大園國中">
+      </div>
+      <div class="field" style="flex:1;min-width:160px;">
+        <label for="st-guardian">家長稱呼</label>
+        <input id="st-guardian" type="text" placeholder="留白就用「○○的家長」">
+      </div>
+    </div>
+    <div class="field">
+      <label>上哪幾科？</label>
+      <div class="row" id="st-subjects" style="gap:8px;"></div>
+    </div>
+    <div class="field">
+      <label>排進哪些時段？</label>
+      <div class="row" id="st-slots" style="gap:8px;"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" data-ok="student">新增</button>
+      <button class="btn btn--ghost" data-close>取消</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/curriculum/index.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/importer.js"></script>
+<script src="assets/js/page-admin.js"></script>
+</body>
+</html>

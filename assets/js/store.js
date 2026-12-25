@@ -123,12 +123,17 @@ window.CKM = window.CKM || {};
 
   /* ---------------- 對外的查詢 ---------------- */
 
+  /** 停用的項目不進一般流程，但管理頁看得到（才有辦法恢復） */
+  function enabled(list) {
+    return (list || []).filter(function (x) { return x.active !== false; });
+  }
+
   store.bootstrap = function () {
     if (store.mode() === 'demo') {
       var d = demoData();
       return Promise.resolve({
-        branches: d.branches, teachers: d.teachers,
-        slots: d.slots, students: d.students, roster: d.roster
+        branches: enabled(d.branches), teachers: enabled(d.teachers),
+        slots: enabled(d.slots), students: enabled(d.students), roster: d.roster
       });
     }
     return call('bootstrap').then(function (data) {
@@ -257,6 +262,68 @@ window.CKM = window.CKM || {};
     return call('logReport', report).catch(function () {
       enqueue('logReport', report);
       // 報告記錄送不出去不該擋住老師，吞掉錯誤
+    });
+  };
+
+  /* ---------------- 管理名冊 ---------------- */
+
+  /** 管理頁用的完整名冊，連停用的都帶回來 */
+  store.adminState = function () {
+    if (store.mode() === 'demo') {
+      var d = demoData();
+      return Promise.resolve({
+        branches: d.branches, teachers: d.teachers,
+        slots: d.slots, students: d.students, roster: d.roster
+      });
+    }
+    return call('adminState');
+  };
+
+  /**
+   * 寫入一批新的老師／時段／學生／班底對應。ID 由前端配好（見 importer.js），
+   * 單筆新增與貼 CSV 匯入走的是同一條路。
+   * 管理頁要當場知道有沒有寫進去，所以這裡不排進離線佇列，錯誤直接往外丟。
+   */
+  store.applyPlan = function (plan) {
+    if (store.mode() === 'demo') {
+      var d = demoData();
+      (plan.teachers || []).forEach(function (t) { d.teachers.push(t); });
+      (plan.slots || []).forEach(function (s) { d.slots.push(s); });
+      (plan.students || []).forEach(function (s) {
+        d.students.push(s);
+        d.marks[s.id] = d.marks[s.id] || {};
+      });
+      (plan.roster || []).forEach(function (r) {
+        var dup = d.roster.some(function (x) {
+          return x.slotId === r.slotId && x.studentId === r.studentId;
+        });
+        if (!dup) d.roster.push(r);
+      });
+      writeJSON(DEMO_KEY, d);
+      return Promise.resolve({
+        teachers: (plan.teachers || []).length,
+        slots: (plan.slots || []).length,
+        students: (plan.students || []).length,
+        roster: (plan.roster || []).length
+      });
+    }
+    return call('importPlan', plan).then(function (res) {
+      localStorage.removeItem(CACHE_KEY + 'bootstrap');
+      return res;
+    });
+  };
+
+  /** 停用／恢復。不刪資料，否則舊的知識點紀錄就對不上人了 */
+  store.setActive = function (kind, id, on) {
+    if (store.mode() === 'demo') {
+      var d = demoData();
+      (d[kind] || []).forEach(function (x) { if (x.id === id) x.active = on; });
+      writeJSON(DEMO_KEY, d);
+      return Promise.resolve({ changed: 1 });
+    }
+    return call('setActive', { kind: kind, id: id, active: on }).then(function (res) {
+      localStorage.removeItem(CACHE_KEY + 'bootstrap');
+      return res;
     });
   };
 

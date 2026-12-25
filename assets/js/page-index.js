@@ -31,6 +31,11 @@
     var branchName = {};
     data.branches.forEach(function (b) { branchName[b.id] = b.name; });
 
+    if (!data.teachers.length) {
+      box.appendChild(el('div', { class: 'empty', text: '名冊還是空的，先到右上角「名冊管理」新增老師或匯入名單' }));
+      return;
+    }
+
     data.teachers.forEach(function (t) {
       var slots = data.slots.filter(function (s) { return s.teacherId === t.id; }).length;
       box.appendChild(el('button', {
@@ -101,6 +106,9 @@
   }
 
   function wireSettings() {
+    $('#btn-admin').addEventListener('click', function () { CKM.go('admin.html'); });
+    $('#btn-add-teacher').addEventListener('click', function () { CKM.go('admin.html'); });
+
     var dlg = $('#settings');
     $('#btn-settings').addEventListener('click', function () {
       $('#f-endpoint').value = CKM.store.endpoint();

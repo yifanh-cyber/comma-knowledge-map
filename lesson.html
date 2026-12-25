@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>下課前檢核 — 逗點知識點分析</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn btn--sm" onclick="location.href='index.html'">← 換時段</button>
+  <div>
+    <div class="topbar__title" id="slot-name">—</div>
+    <div class="topbar__sub" id="slot-sub">—</div>
+  </div>
+  <div class="topbar__spacer"></div>
+  <button class="btn btn--sm" id="btn-map">完整知識點地圖</button>
+</header>
+
+<main class="wrap stack">
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">1</span>
+      <div>
+        <div class="card__title">今天到課的學生</div>
+        <div class="card__note">固定班底已經帶出來了，臨時多一位就按右邊加進來</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--sm" id="btn-add">＋ 從名單加學生</button>
+    </div>
+    <div class="row" id="attending"></div>
+  </div>
+
+  <div class="tabbar" id="tabs"></div>
+
+  <div class="card" id="points-card" hidden>
+    <div class="card__head">
+      <span class="card__step">2</span>
+      <div>
+        <div class="card__title" id="points-title">今天上了哪些知識點？</div>
+        <div class="card__note">點選即可，可複選。系統已經幫你跳到這位學生目前的進度</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--sm" id="btn-reuse">沿用上次</button>
+    </div>
+    <div class="row" id="subjectbar" style="margin-bottom:14px;"></div>
+    <div class="row" id="chosen" style="margin-bottom:14px;"></div>
+    <div class="stagebar" id="stagebar"></div>
+    <div id="units"></div>
+  </div>
+
+  <div class="card" id="marks-card" hidden>
+    <div class="card__head">
+      <span class="card__step">3</span>
+      <div>
+        <div class="card__title" id="marks-title">今天的掌握狀況</div>
+        <div class="card__note">沒點到的知識點維持原狀，不會被蓋掉</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--sm" id="btn-all-mastered">全部先設為「已會」</button>
+    </div>
+    <div class="roster" id="marks"></div>
+    <div class="field" style="margin-top:18px;">
+      <label for="note" id="note-label">今天的課堂備註（會出現在家長報告裡，可留空）</label>
+      <textarea id="note" rows="2" placeholder="例：今天小考 12 題，對 9 題"></textarea>
+    </div>
+  </div>
+
+</main>
+
+<div class="dock">
+  <div class="dock__info" id="progress">—</div>
+  <div class="dock__spacer"></div>
+  <button class="btn" id="btn-save">只儲存</button>
+  <button class="btn btn--red btn--lg" id="btn-save-report">儲存並產生家長報告</button>
+</div>
+
+<dialog id="add-dialog">
+  <h2 style="font-size:19px;margin-bottom:6px;">從我的學生名單加人</h2>
+  <p class="lede" style="margin:0 0 16px;">只加進今天這一堂。要讓他以後每次都出現，再勾「設為這個時段的固定班底」。</p>
+  <label class="chip" style="cursor:pointer;margin-bottom:14px;">
+    <input type="checkbox" id="chk-pin" style="margin:0;">
+    <span>設為這個時段的固定班底</span>
+  </label>
+  <div class="pickgrid" id="add-list"></div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end;">
+    <button class="btn btn--ghost" id="btn-close-add">關閉</button>
+  </div>
+</dialog>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/curriculum/index.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/page-lesson.js"></script>
+</body>
+</html>

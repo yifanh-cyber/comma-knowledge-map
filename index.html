@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>逗點知識點分析系統</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__brand">逗點<b>知識點分析</b></div>
+  <div class="topbar__spacer"></div>
+  <span id="mode-tag" class="tag"></span>
+  <button class="btn btn--sm" id="btn-settings">設定</button>
+</header>
+
+<main class="wrap stack">
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">1</span>
+      <div>
+        <div class="card__title">今天是哪位老師上課？</div>
+        <div class="card__note">點一下就好，系統會記住這台平板上次選的老師</div>
+      </div>
+    </div>
+    <div class="pickgrid" id="teacher-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">2</span>
+      <div>
+        <div class="card__title">上課日期與時段</div>
+        <div class="card__note">選完就直接進入下課前的知識點檢核</div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <input class="dateinput" type="date" id="f-date">
+    </div>
+    <div class="pickgrid" id="slot-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <span class="card__step">3</span>
+      <div>
+        <div class="card__title">或直接查一位學生</div>
+        <div class="card__note">看這位老師名下任何一位學生的完整知識點地圖，也可以直接補改</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-map">開啟學生知識點地圖</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="settings">
+  <h2 style="font-size:19px;margin-bottom:6px;">後端連線設定</h2>
+  <p class="lede" style="margin:0 0 18px;">填入 Google Apps Script 的網頁應用程式網址，全校的平板就會共用同一份紀錄。留空則為單機試用模式。</p>
+  <div class="stack">
+    <div class="field">
+      <label for="f-endpoint">網頁應用程式網址（/exec 結尾）</label>
+      <input id="f-endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="field">
+      <label for="f-token">共用通關密語</label>
+      <input id="f-token" type="text" placeholder="與 Code.gs 裡的 SHARED_TOKEN 相同">
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" id="btn-save-settings">儲存</button>
+      <button class="btn" id="btn-test">測試連線</button>
+      <div class="dock__spacer"></div>
+      <button class="btn btn--ghost" id="btn-reset-demo">重置試用資料</button>
+      <button class="btn btn--ghost" id="btn-close-settings">關閉</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/curriculum/index.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/page-index.js"></script>
+</body>
+</html>

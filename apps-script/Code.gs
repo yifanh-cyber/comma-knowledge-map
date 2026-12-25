@@ -1,5 +1,5 @@
 /**
- * 逗點知識點分析系統 — Google 試算表後端
+ * 夫子一對一知識點分析系統 — Google 試算表後端
  *
  * 部署方式見同資料夾的 README.md。
  * 這支腳本要繫在一份試算表上（擴充功能 → Apps Script），第一次請先手動執行 setup()。
@@ -33,7 +33,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json({ ok: true, data: { hint: '這是逗點知識點分析系統的後端，請用系統前端操作。' } });
+  return json({ ok: true, data: { hint: '這是夫子一對一知識點分析系統的後端，請用系統前端操作。' } });
 }
 
 function json(obj) {
@@ -241,7 +241,7 @@ function dateStr(v) {
 /** 手動執行一次，建立所有工作表與標題列 */
 function setup() {
   Object.keys(SHEETS).forEach(function (k) { sheetOf(SHEETS[k]); });
-  SpreadsheetApp.getActiveSpreadsheet().toast('工作表已建立完成', '逗點知識點分析', 5);
+  SpreadsheetApp.getActiveSpreadsheet().toast('工作表已建立完成', '夫子一對一', 5);
 }
 
 /**
@@ -265,7 +265,7 @@ function compactMarks() {
       sheet.getRange(2, 1, kept.length, SHEETS.marks.head.length).setValues(kept);
     }
     SpreadsheetApp.getActiveSpreadsheet()
-      .toast(data.length + ' 列精簡為 ' + kept.length + ' 列', '逗點知識點分析', 5);
+      .toast(data.length + ' 列精簡為 ' + kept.length + ' 列', '夫子一對一', 5);
   } finally {
     lock.releaseLock();
   }

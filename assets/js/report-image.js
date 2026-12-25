@@ -55,8 +55,8 @@ window.CKM = window.CKM || {};
     if (ctx) {
       ctx.font = font(800, 26);
       ctx.fillStyle = C.red;
-      ctx.fillText('逗點教室', PAD, y + 26);
-      var w = ctx.measureText('逗點教室').width;
+      ctx.fillText('夫子一對一', PAD, y + 26);
+      var w = ctx.measureText('夫子一對一').width;
       ctx.fillStyle = C.ink;
       ctx.fillText('｜學習回報', PAD + w, y + 26);
 
@@ -270,9 +270,9 @@ window.CKM = window.CKM || {};
     if (ctx) {
       ctx.font = font(700, 22);
       ctx.fillStyle = C.muted;
-      ctx.fillText([r.branchName, r.teacherName].filter(Boolean).join('　') || '逗點教室', PAD, y + 22);
+      ctx.fillText([r.branchName, r.teacherName].filter(Boolean).join('　') || '夫子一對一', PAD, y + 22);
       ctx.textAlign = 'right';
-      ctx.fillText('逗點教室 學習回報', W - PAD, y + 22);
+      ctx.fillText('夫子一對一 學習回報', W - PAD, y + 22);
       ctx.textAlign = 'left';
     }
     return y + 22;

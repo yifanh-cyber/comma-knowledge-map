@@ -99,7 +99,7 @@
   function fileName() {
     var item = items[activeIdx];
     var student = item && studentOf(item.studentId);
-    return '逗點學習回報_' + (student ? student.name : '') + '_' + date + '.png';
+    return '夫子學習回報_' + (student ? student.name : '') + '_' + date + '.png';
   }
 
   function downloadImage() {

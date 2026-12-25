@@ -1,4 +1,4 @@
-/* 逗點知識點分析系統 — 共用工具 */
+/* 夫子一對一知識點分析系統 — 共用工具 */
 window.CKM = window.CKM || {};
 
 (function (CKM) {

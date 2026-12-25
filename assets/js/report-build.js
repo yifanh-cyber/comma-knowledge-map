@@ -99,7 +99,7 @@ window.CKM = window.CKM || {};
     var L = [];
     var who = r.student.name;
 
-    L.push('【逗點教室｜學習回報】');
+    L.push('【夫子一對一｜學習回報】');
     L.push(who + '　' + CKM.prettyDate(r.date));
     L.push(r.klass.name + '（' + r.subject.name + '）');
     L.push('');
@@ -152,7 +152,7 @@ window.CKM = window.CKM || {};
       L.push('');
     }
 
-    L.push('—— 逗點教室　' + (r.branchName ? r.branchName + '　' : '') + r.teacherName);
+    L.push('—— 夫子一對一　' + (r.branchName ? r.branchName + '　' : '') + r.teacherName);
     return L.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   };
 })(window.CKM);

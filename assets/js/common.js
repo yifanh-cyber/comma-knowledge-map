@@ -110,6 +110,18 @@ window.CKM = window.CKM || {};
 
   /* ---------- 知識點表查詢 ---------- */
 
+  // subjectId → 攤平後的知識點陣列。老師自己加知識點時要作廢重算，所以放在外面
+  var flatCache = {};
+
+  function findBy(list, id) {
+    var hit = null;
+    (list || []).some(function (x) {
+      if (x.id === id) { hit = x; return true; }
+      return false;
+    });
+    return hit;
+  }
+
   CKM.curriculum = {
     get: function (subjectId) {
       return (window.CKM_CURRICULUM || {})[subjectId] || null;
@@ -122,7 +134,7 @@ window.CKM = window.CKM || {};
     points: function (subjectId) {
       var subject = CKM.curriculum.get(subjectId);
       if (!subject) return [];
-      if (subject.__flat) return subject.__flat;
+      if (flatCache[subjectId]) return flatCache[subjectId];
       var flat = [];
       (subject.stages || []).forEach(function (stage) {
         (stage.units || []).forEach(function (unit) {
@@ -131,6 +143,7 @@ window.CKM = window.CKM || {};
               id: point.id,
               name: point.name,
               hint: point.hint || '',
+              custom: !!point.custom,
               unitId: unit.id,
               unitName: unit.name,
               stageId: stage.id,
@@ -140,16 +153,31 @@ window.CKM = window.CKM || {};
           });
         });
       });
-      Object.defineProperty(subject, '__flat', { value: flat, enumerable: false });
+      flatCache[subjectId] = flat;
       return flat;
     },
     point: function (subjectId, pointId) {
-      var hit = null;
-      CKM.curriculum.points(subjectId).some(function (p) {
-        if (p.id === pointId) { hit = p; return true; }
-        return false;
+      return findBy(CKM.curriculum.points(subjectId), pointId);
+    },
+
+    /**
+     * 把老師自己加的知識點併進知識點表。課堂頁、地圖頁、報告頁共用同一棵樹，
+     * 所以一讀到老師的資料就要先併進來，之後各頁照常查詢就查得到。
+     * 重複呼叫不會長出兩筆。
+     * @param {Array<{id, subjectId, stageId, unitId, name, hint}>} list
+     */
+    applyCustom: function (list) {
+      var touched = {};
+      (list || []).forEach(function (c) {
+        var subject = CKM.curriculum.get(c.subjectId);
+        if (!subject) return;
+        var stage = findBy(subject.stages, c.stageId);
+        var unit = stage && findBy(stage.units, c.unitId);
+        if (!unit || findBy(unit.points, c.id)) return;
+        unit.points.push({ id: c.id, name: c.name, hint: c.hint || '', custom: true });
+        touched[c.subjectId] = true;
       });
-      return hit;
+      Object.keys(touched).forEach(function (sid) { delete flatCache[sid]; });
     }
   };
 

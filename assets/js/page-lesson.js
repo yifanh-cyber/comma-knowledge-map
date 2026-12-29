@@ -412,6 +412,86 @@
     }
   }
 
+  /* ---------------- 自己加知識點 ---------------- */
+
+  /** 自訂知識點的 ID 帶著老師代號，不同老師各加各的也不會撞在一起 */
+  function nextCustomId(subjectId) {
+    var prefix = subjectId + '-x' + String(ctx.slot.teacherId).replace(/[^a-z0-9]/gi, '') + '-';
+    var re = new RegExp('^' + prefix + '(\\d+)$');
+    var max = 0;
+    ctx.custom.forEach(function (c) {
+      var m = re.exec(c.id || '');
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return prefix + (max + 1);
+  }
+
+  function openPointDialog() {
+    var entry = active();
+    var subject = entry && CKM.curriculum.get(entry.subjectId);
+    if (!subject) { CKM.toast('先選一位學生和他今天上的科目', 'warn'); return; }
+
+    var sel = $('#np-unit');
+    CKM.clear(sel);
+    subject.stages.forEach(function (stage) {
+      var group = el('optgroup', { label: stage.name });
+      stage.units.forEach(function (unit) {
+        group.appendChild(el('option', {
+          value: stage.id + '|' + unit.id,
+          text: unit.name
+        }));
+      });
+      sel.appendChild(group);
+    });
+
+    // 預設落在老師目前正在看的那一冊，多半就是要加在這附近
+    var stage = subject.stages.filter(function (s) { return s.id === activeStage; })[0]
+      || subject.stages[0];
+    if (stage && stage.units.length) sel.value = stage.id + '|' + stage.units[0].id;
+
+    $('#np-lede').textContent = '系統沒收錄、但你會教的內容加在這裡，之後上「' +
+      subject.name + '」都會出現。';
+    $('#np-name').value = '';
+    $('#np-hint').value = '';
+    $('#point-dialog').showModal();
+    $('#np-name').focus();
+  }
+
+  function savePoint() {
+    var entry = active();
+    if (!entry) return;
+    var name = $('#np-name').value.trim();
+    var hint = $('#np-hint').value.trim();
+    if (!name) { CKM.toast('請先填知識點名稱', 'warn'); return; }
+    // 家長報告會直接印這句話，空白的話報告上會出現一行沒頭沒尾的字
+    if (!hint) { CKM.toast('請補一句寫給家長看的說明', 'warn'); return; }
+
+    var pick = String($('#np-unit').value).split('|');
+    var point = {
+      id: nextCustomId(entry.subjectId),
+      subjectId: entry.subjectId,
+      stageId: pick[0],
+      unitId: pick[1],
+      name: name,
+      hint: hint,
+      teacherId: ctx.slot.teacherId
+    };
+
+    ctx.custom.push(point);
+    CKM.curriculum.applyCustom([point]);
+    activeStage = point.stageId;
+    bucket(entry, entry.subjectId).pointIds.push(point.id);
+
+    $('#point-dialog').close();
+    renderAll();
+
+    CKM.store.addCustomPoint(point).then(function () {
+      CKM.toast('已新增「' + name + '」，之後這一科都會出現');
+    }).catch(function () {
+      CKM.toast('先存在平板上，連上網路會自動補送', 'warn');
+    });
+  }
+
   /* ---------------- 動作 ---------------- */
 
   function collect() {
@@ -526,6 +606,7 @@
     return CKM.store.teacherState(ctx.slot.teacherId);
   }).then(function (state) {
     ctx.marks = state.marks || {};
+    ctx.custom = state.custom || [];
     ctx.rosterIds.forEach(attend);
 
     renderHead();
@@ -544,6 +625,9 @@
     });
     $('#btn-add').addEventListener('click', openAdd);
     $('#btn-close-add').addEventListener('click', function () { $('#add-dialog').close(); });
+    $('#btn-new-point').addEventListener('click', openPointDialog);
+    $('#btn-close-point').addEventListener('click', function () { $('#point-dialog').close(); });
+    $('#btn-save-point').addEventListener('click', savePoint);
     $('#btn-reuse').addEventListener('click', reuseLast);
     $('#btn-all-mastered').addEventListener('click', markAllMastered);
     $('#btn-save').addEventListener('click', function () { save(false); });

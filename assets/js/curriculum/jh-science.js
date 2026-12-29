@@ -61,14 +61,9 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g8a-u5-p4', name: '熱的傳播方式', hint: '分得出熱是靠接觸、靠流動還是靠輻射傳開，並舉出生活例子' },
             { id: 'jhs-g8a-u5-p5', name: '熱膨脹', hint: '了解東西受熱會變大，能解釋鐵軌留縫和體溫計上升的原因' }
           ]
-        }
-      ]
-    },
-    {
-      id: 'jhs-g8b',
-      name: '八下',
-      units: [
+        },
         {
+          // 課本八上第 6 章「物質的基本結構」，id 沿用建檔時的編號不更動
           id: 'jhs-g8b-u1',
           name: '元素與化合物',
           points: [
@@ -77,7 +72,13 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g8b-u1-p3', name: '元素週期表', hint: '了解科學家把所有基本成分依性質排成一張表，同一欄性質相近' },
             { id: 'jhs-g8b-u1-p4', name: '常見元素的性質', hint: '認識氫氧碳氮等常見成分的特徵，知道怎麼用簡單實驗檢驗它們' }
           ]
-        },
+        }
+      ]
+    },
+    {
+      id: 'jhs-g8b',
+      name: '八下',
+      units: [
         {
           id: 'jhs-g8b-u2',
           name: '化學反應與計量',
@@ -127,14 +128,9 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g8b-u6-p2', name: '醣類脂質與蛋白質', hint: '認識食物中三大營養成分的組成，以及它們在身體裡的用處' },
             { id: 'jhs-g8b-u6-p3', name: '聚合物與塑膠', hint: '了解小分子串成長鏈就變成塑膠，也知道它造成的環境問題' }
           ]
-        }
-      ]
-    },
-    {
-      id: 'jhs-g9a',
-      name: '九上',
-      units: [
+        },
         {
+          // 課本八下第 6 章「力與壓力」的前半，id 沿用建檔時的編號不更動
           id: 'jhs-g9a-u1',
           name: '力與平衡',
           points: [
@@ -146,6 +142,7 @@ window.CKM_CURRICULUM['jh-science'] = {
           ]
         },
         {
+          // 課本八下第 6 章「力與壓力」的後半
           id: 'jhs-g9a-u2',
           name: '壓力與浮力',
           points: [
@@ -154,7 +151,13 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g9a-u2-p3', name: '大氣壓力', hint: '了解我們頭上的空氣也有重量，能解釋吸管和吸盤的作用原理' },
             { id: 'jhs-g9a-u2-p4', name: '浮力與阿基米德原理', hint: '算得出物體在水中會浮還是會沉，知道船為什麼不會沉下去' }
           ]
-        },
+        }
+      ]
+    },
+    {
+      id: 'jhs-g9a',
+      name: '九上',
+      units: [
         {
           id: 'jhs-g9a-u3',
           name: '直線運動與牛頓定律',
@@ -176,14 +179,9 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g9a-u4-p3', name: '力學能守恆', hint: '了解能量只是在不同形式間轉換，總量不會憑空增加或消失' },
             { id: 'jhs-g9a-u4-p4', name: '簡單機械', hint: '了解滑輪斜面能省力卻不能省功，知道工具幫忙的極限在哪' }
           ]
-        }
-      ]
-    },
-    {
-      id: 'jhs-g9b',
-      name: '九下',
-      units: [
+        },
         {
+          // 課本九上第 4 章「電流、電壓與歐姆定律」，id 沿用建檔時的編號不更動
           id: 'jhs-g9b-u1',
           name: '靜電與電流',
           points: [
@@ -192,7 +190,13 @@ window.CKM_CURRICULUM['jh-science'] = {
             { id: 'jhs-g9b-u1-p3', name: '電壓電阻與歐姆定律', hint: '了解推電的力量和阻礙的大小，怎麼一起決定電流的強弱' },
             { id: 'jhs-g9b-u1-p4', name: '串聯與並聯', hint: '分得出兩種接法的差別，知道家裡的電器為什麼要並聯才好用' }
           ]
-        },
+        }
+      ]
+    },
+    {
+      id: 'jhs-g9b',
+      name: '九下',
+      units: [
         {
           id: 'jhs-g9b-u2',
           name: '電流的熱效應與用電',

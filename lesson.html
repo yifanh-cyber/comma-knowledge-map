@@ -46,6 +46,7 @@
         <div class="card__note">點選即可，可複選。系統已經幫你跳到這位學生目前的進度</div>
       </div>
       <div class="topbar__spacer"></div>
+      <button class="btn btn--sm" id="btn-new-point">＋ 新增知識點</button>
       <button class="btn btn--sm" id="btn-reuse">沿用上次</button>
     </div>
     <div class="row" id="subjectbar" style="margin-bottom:14px;"></div>
@@ -91,6 +92,29 @@
   <div class="pickgrid" id="add-list"></div>
   <div class="row" style="margin-top:18px;justify-content:flex-end;">
     <button class="btn btn--ghost" id="btn-close-add">關閉</button>
+  </div>
+</dialog>
+
+<dialog id="point-dialog">
+  <h2 style="font-size:19px;margin-bottom:6px;">新增一個知識點</h2>
+  <p class="lede" id="np-lede" style="margin:0 0 16px;">系統沒收錄、但你會教的內容加在這裡，之後上這一科都會出現。</p>
+  <div class="stack">
+    <div class="field">
+      <label for="np-unit">放進哪一個單元</label>
+      <select id="np-unit"></select>
+    </div>
+    <div class="field">
+      <label for="np-name">知識點名稱（最多 12 字，平板上才按得順手）</label>
+      <input id="np-name" maxlength="12" placeholder="例：相似形的應用">
+    </div>
+    <div class="field">
+      <label for="np-hint">寫給家長看的一句話（會直接出現在 LINE 報告裡）</label>
+      <textarea id="np-hint" rows="2" maxlength="40" placeholder="例：會用比例算出看不到的高度，像是量一棟大樓或一棵樹"></textarea>
+    </div>
+  </div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end;">
+    <button class="btn btn--ghost" id="btn-close-point">取消</button>
+    <button class="btn btn--red" id="btn-save-point">新增並選起來</button>
   </div>
 </dialog>
 

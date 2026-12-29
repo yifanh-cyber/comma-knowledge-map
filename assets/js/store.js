@@ -111,8 +111,10 @@ window.CKM = window.CKM || {};
       data.marks = data.marks || {};
       data.lessons = data.lessons || [];
       data.reports = data.reports || [];
+      data.custom = data.custom || [];
       writeJSON(DEMO_KEY, data);
     }
+    data.custom = data.custom || [];
     return data;
   }
 
@@ -149,27 +151,37 @@ window.CKM = window.CKM || {};
     });
   };
 
-  /** 一位老師名下所有學生的知識點紀錄與最近的課堂 */
+  /**
+   * 一位老師名下所有學生的知識點紀錄、最近的課堂，以及他自己加的知識點。
+   * 自訂知識點在這裡就併進知識點表——課堂頁、地圖頁、報告頁都是讀同一棵樹，
+   * 擺在這裡才不會漏掉某一頁。
+   */
   store.teacherState = function (teacherId) {
+    function done(state) {
+      CKM.curriculum.applyCustom(state.custom || []);
+      return state;
+    }
+
     if (store.mode() === 'demo') {
       var d = demoData();
       var marks = {};
       d.students.forEach(function (s) {
         if (s.teacherId === teacherId) marks[s.id] = d.marks[s.id] || {};
       });
-      return Promise.resolve({
+      return Promise.resolve(done({
         marks: marks,
-        lessons: d.lessons.filter(function (l) { return l.teacherId === teacherId; })
-      });
+        lessons: d.lessons.filter(function (l) { return l.teacherId === teacherId; }),
+        custom: d.custom.filter(function (c) { return c.teacherId === teacherId; })
+      }));
     }
     return call('teacherState', { teacherId: teacherId }).then(function (data) {
       writeJSON(CACHE_KEY + 'teacher.' + teacherId, data);
-      return data;
+      return done(data);
     }).catch(function (err) {
       var cached = readJSON(CACHE_KEY + 'teacher.' + teacherId, null);
       if (cached) {
         CKM.toast('連不上後端，先用上次的紀錄', 'warn');
-        return cached;
+        return done(cached);
       }
       throw err;
     });
@@ -232,6 +244,32 @@ window.CKM = window.CKM || {};
     var payload = { slotId: slotId, studentId: studentId };
     return call('addToSlot', payload).catch(function (err) {
       enqueue('addToSlot', payload);
+      throw err;
+    });
+  };
+
+  /**
+   * 老師自己加的一個知識點。ID 由前端配好（見 page-lesson.js），後端只負責落地，
+   * 和名冊管理走的是同一套做法。
+   * @param {{id, subjectId, stageId, unitId, name, hint, teacherId}} point
+   */
+  store.addCustomPoint = function (point) {
+    if (store.mode() === 'demo') {
+      var d = demoData();
+      if (!d.custom.some(function (c) { return c.id === point.id; })) d.custom.push(point);
+      writeJSON(DEMO_KEY, d);
+      return Promise.resolve({});
+    }
+    // 先補進本機快取，連不上網路時重開頁面也還看得到這個知識點
+    var cacheKey = CACHE_KEY + 'teacher.' + point.teacherId;
+    var cached = readJSON(cacheKey, null);
+    if (cached) {
+      cached.custom = cached.custom || [];
+      if (!cached.custom.some(function (c) { return c.id === point.id; })) cached.custom.push(point);
+      writeJSON(cacheKey, cached);
+    }
+    return call('addCustomPoint', point).catch(function (err) {
+      enqueue('addCustomPoint', point);
       throw err;
     });
   };

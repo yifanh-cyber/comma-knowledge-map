@@ -13,6 +13,7 @@ var SHEETS = {
   students: { name: '學生', head: ['學生ID', '姓名', '年級', '就讀學校', '老師ID', '分校ID', '家長稱呼', '科目ID清單', '啟用'] },
   slots:    { name: '時段', head: ['時段ID', '時段名稱', '老師ID', '分校ID', '星期', '啟用'] },
   roster:   { name: '時段班底', head: ['時段ID', '學生ID'] },
+  custom:   { name: '自訂知識點', head: ['知識點ID', '科目ID', '冊次ID', '單元ID', '名稱', '家長說明', '老師ID', '啟用'] },
   marks:    { name: '知識點紀錄', head: ['時間', '上課日期', '學生ID', '科目ID', '知識點ID', '狀態', '老師ID'] },
   lessons:  { name: '課堂紀錄', head: ['時間', '上課日期', '時段ID', '學生ID', '科目ID', '老師ID', '知識點ID清單', '備註'] },
   reports:  { name: '家長報告', head: ['時間', '上課日期', '時段ID', '學生ID', '老師ID', '管道', '內容'] }
@@ -106,7 +107,32 @@ var ACTIONS = {
         };
       });
 
-    return { marks: marks, lessons: lessons };
+    var custom = rows(SHEETS.custom)
+      .filter(active(7))
+      .filter(function (r) { return str(r[6]) === p.teacherId; })
+      .map(function (r) {
+        return {
+          id: str(r[0]), subjectId: str(r[1]), stageId: str(r[2]), unitId: str(r[3]),
+          name: str(r[4]), hint: str(r[5]), teacherId: str(r[6])
+        };
+      });
+
+    return { marks: marks, lessons: lessons, custom: custom };
+  },
+
+  /** 老師自己加的知識點。ID 前端配好，同一個 ID 重送不會長出兩筆 */
+  addCustomPoint: function (p) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      return {
+        added: appendNew(SHEETS.custom, [[
+          p.id, p.subjectId, p.stageId, p.unitId, p.name, p.hint || '', p.teacherId, ''
+        ]])
+      };
+    } finally {
+      lock.releaseLock();
+    }
   },
 
   saveLesson: function (p) {
@@ -297,7 +323,7 @@ function active(col) {
 }
 
 /** 各表「啟用」欄的位置（0 起算），沒有這一欄的表就不能停用 */
-var ACTIVE_COL = { branches: 2, teachers: 3, students: 8, slots: 5 };
+var ACTIVE_COL = { branches: 2, teachers: 3, students: 8, slots: 5, custom: 7 };
 
 function appendBlock(def, block) {
   if (!block.length) return;

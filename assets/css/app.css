@@ -304,10 +304,12 @@ button.chip.chip--on { color: var(--white); }
   appearance: none;
   font-family: inherit;
   text-align: left;
+  position: relative;
+  overflow: hidden;
   border: 1.5px solid var(--line);
   background: var(--white);
   border-radius: 11px;
-  padding: 12px 14px;
+  padding: 12px 14px 12px 19px;
   font-size: 14.5px;
   font-weight: 700;
   color: var(--ink);
@@ -316,10 +318,39 @@ button.chip.chip--on { color: var(--white); }
   transition: border-color .12s ease, background .12s ease, transform .06s ease;
 }
 
+/* 左邊那條就是「上次是什麼狀態」，選不選都看得到 */
+.pointbtn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6px;
+  background: var(--st-untaught-bg);
+}
+
 .pointbtn:active { transform: scale(.98); }
 .pointbtn.is-on { border-color: var(--red); background: #fdeced; color: #8f1922; }
-.pointbtn__meta { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.pointbtn.is-on .pointbtn__meta { color: #b8545c; }
+.pointbtn__meta { display: block; margin-top: 5px; }
+
+.pointbtn[data-prev="mastered"]::before   { background: var(--st-mastered-bg); }
+.pointbtn[data-prev="practicing"]::before { background: var(--st-practicing-bg); }
+.pointbtn[data-prev="weak"]::before        { background: var(--st-weak-bg); }
+
+/* 狀態色卡：全系統（地圖、報告圖）都是這四個顏色 */
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  background: var(--st-untaught-bg);
+  color: var(--st-untaught-fg);
+  white-space: nowrap;
+}
+
+.pill[data-s="mastered"]   { background: var(--st-mastered-bg);   color: var(--st-mastered-fg); }
+.pill[data-s="practicing"] { background: var(--st-practicing-bg); color: var(--st-practicing-fg); }
+.pill[data-s="weak"]       { background: var(--st-weak-bg);       color: var(--st-weak-fg); }
 
 /* ---------------- 學生評分表 ---------------- */
 
@@ -327,7 +358,7 @@ button.chip.chip--on { color: var(--white); }
 
 .rrow {
   display: grid;
-  grid-template-columns: 170px 1fr;
+  grid-template-columns: 230px 1fr;
   gap: 16px;
   align-items: center;
   padding: 13px 0;
@@ -337,7 +368,7 @@ button.chip.chip--on { color: var(--white); }
 .rrow:first-child { border-top: none; }
 .rrow.is-done .rrow__name { color: var(--muted); }
 
-.rrow__name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.rrow__name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rrow__dot { width: 7px; height: 7px; border-radius: 999px; background: var(--red); flex: none; }
 .rrow.is-done .rrow__dot { background: #cfcac3; }
 

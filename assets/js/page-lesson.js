@@ -162,6 +162,19 @@
     });
   }
 
+  function renderLegend() {
+    var box = $('#legend');
+    CKM.clear(box);
+    if (!active()) return;
+    box.appendChild(el('span', { class: 'card__note', text: '色塊代表上次的狀態：' }));
+    ['mastered', 'practicing', 'weak', 'untaught'].forEach(function (k) {
+      box.appendChild(el('span', { class: 'legend__item' }, [
+        el('span', { class: 'legend__swatch', style: 'background:var(--st-' + k + '-bg)' }),
+        el('span', { text: CKM.STATUS_META[k].label })
+      ]));
+    });
+  }
+
   function renderStagebar() {
     var box = $('#stagebar');
     CKM.clear(box);
@@ -174,6 +187,16 @@
         text: stage.name,
         onclick: function () { activeStage = stage.id; renderStagebar(); renderUnits(); }
       }));
+    });
+  }
+
+  /** 「上次是什麼狀態」的色卡，用的是全系統共通的四個顏色 */
+  function statusPill(status) {
+    var known = status && status !== 'untaught';
+    return el('span', {
+      class: 'pill',
+      'data-s': known ? status : 'untaught',
+      text: known ? '上次 ' + CKM.STATUS_META[status].label : '還沒教過'
     });
   }
 
@@ -196,13 +219,11 @@
         var prev = marks[point.id];
         grid.appendChild(el('button', {
           class: 'pointbtn' + (on ? ' is-on' : ''),
+          'data-prev': prev && prev !== 'untaught' ? prev : 'untaught',
           onclick: function () { togglePoint(point.id); }
         }, [
           el('span', { text: point.name }),
-          el('span', {
-            class: 'pointbtn__meta',
-            text: prev && prev !== 'untaught' ? '上次：' + CKM.STATUS_META[prev].label : '還沒教過'
-          })
+          el('span', { class: 'pointbtn__meta' }, [statusPill(prev)])
         ]));
       });
       box.appendChild(el('div', { class: 'unit' }, [
@@ -281,15 +302,11 @@
         }));
       });
 
-      var label = point ? point.name : pid;
-      if (previous && previous !== 'untaught') {
-        label += '（上次：' + CKM.STATUS_META[previous].label + '）';
-      }
-
       box.appendChild(el('div', { class: 'rrow' + (current ? ' is-done' : '') }, [
         el('div', { class: 'rrow__name' }, [
           el('span', { class: 'rrow__dot' }),
-          el('span', { text: label })
+          el('span', { text: point ? point.name : pid }),
+          statusPill(previous)
         ]),
         el('div', { class: 'rcells' }, [el('div', { class: 'rcell' }, [seg])])
       ]));
@@ -331,6 +348,7 @@
     renderSubjectbar();
     renderChosen();
     renderStagebar();
+    renderLegend();
     renderUnits();
     renderMarks();
     renderProgress();
